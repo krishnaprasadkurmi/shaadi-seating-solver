@@ -1,0 +1,62 @@
+{
+  "Comment": "Shaadi Seating Solver FullSolve Step Functions workflow",
+  "StartAt": "ValidateInput",
+  "States": {
+    "ValidateInput": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-validate-input",
+      "Next": "BuildComfortField"
+    },
+    "BuildComfortField": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-build-comfort-field",
+      "Next": "ComputeSightlines"
+    },
+    "ComputeSightlines": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-compute-sightlines",
+      "Next": "ParallelSolve"
+    },
+    "ParallelSolve": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "SolveStrictBranch",
+          "States": {
+            "SolveStrictBranch": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-solve-strict",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "SolveRelaxedBranch",
+          "States": {
+            "SolveRelaxedBranch": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-solve-relaxed",
+              "End": true
+            }
+          }
+        }
+      ],
+      "Next": "PickBest"
+    },
+    "PickBest": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-pick-best",
+      "Next": "ScoreAndExplain"
+    },
+    "ScoreAndExplain": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-score-and-explain",
+      "Next": "PersistAndPush"
+    },
+    "PersistAndPush": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-persist-appsync",
+      "End": true
+    }
+  }
+}

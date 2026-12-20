@@ -1,0 +1,42 @@
+{
+  "Comment": "Shaadi Seating Solver BookSeat Step Functions workflow (Hold -> Wait -> Confirm/Release -> Notify)",
+  "StartAt": "HoldSeat",
+  "States": {
+    "HoldSeat": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-hold-seat",
+      "Next": "WaitForConfirmation"
+    },
+    "WaitForConfirmation": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "TimeoutSeconds": 600,
+      "Next": "ConfirmSeat",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.Timeout"],
+          "Next": "ReleaseHold"
+        }
+      ]
+    },
+    "ConfirmSeat": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-confirm-seat",
+      "Next": "NotifyGuest"
+    },
+    "ReleaseHold": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-release-seat",
+      "End": true
+    },
+    "NotifyGuest": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${BookingNotificationTopicArn}",
+        "Message.$": "States.Format('Your seat {} is confirmed! View your sightline: {}', $.seatId, $.seatViewUrl)"
+      },
+      "End": true
+    }
+  }
+}

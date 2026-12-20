@@ -1,0 +1,31 @@
+{
+  "Comment": "Shaadi Seating Solver LateRSVP Minimal-Move Step Functions workflow",
+  "StartAt": "LoadPlan",
+  "States": {
+    "LoadPlan": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-load-plan",
+      "Next": "FreezeUnaffected"
+    },
+    "FreezeUnaffected": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-freeze-unaffected",
+      "Next": "ResolveMinimalMove"
+    },
+    "ResolveMinimalMove": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-resolve-minimal-move",
+      "Next": "Diff"
+    },
+    "Diff": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-compute-diff",
+      "Next": "Persist"
+    },
+    "Persist": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:shaadi-seating-solver-persist-appsync",
+      "End": true
+    }
+  }
+}
