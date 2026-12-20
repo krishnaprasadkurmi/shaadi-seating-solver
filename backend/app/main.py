@@ -35,7 +35,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DB_PATH = Path(__file__).parent.parent / "local_db.json"
+DB_PATH = (
+    Path("/tmp/shaadi_local_db.json")
+    if os.getenv("VERCEL")
+    else Path(__file__).parent.parent / "local_db.json"
+)
 
 
 def load_db() -> Dict[str, Any]:
